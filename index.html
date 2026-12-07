@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekod Mengajar Guru</title>
+
+<!-- Ikon skrin telefon -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rekod Guru">
+<meta name="application-name" content="Rekod Guru">
+<meta name="theme-color" content="#0b2a8a">
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: linear-gradient(160deg,#0b2a8a,#1d4ed8); color:#0f172a; padding:20px; }
+  .kad { background:#fff; border-radius:20px; padding:28px 22px; max-width:420px; width:100%;
+         text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  img.logo { width:150px; height:150px; border-radius:28px; }
+  h1 { font-size:20px; margin:14px 0 6px; color:#0b2a8a; }
+  p { font-size:14px; color:#475569; line-height:1.5; margin:6px 0; }
+  input { width:100%; padding:12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:14px; margin:12px 0 8px; }
+  button, a.btn { display:block; width:100%; padding:13px; border:0; border-radius:10px; font-size:16px;
+         font-weight:600; background:#f5b301; color:#0b2a8a; text-decoration:none; cursor:pointer; margin-top:8px; }
+  .langkah { text-align:left; background:#eff6ff; border-radius:12px; padding:12px 14px; margin-top:16px; font-size:13.5px; color:#1e3a8a; }
+  .langkah b { color:#0b2a8a; }
+  .ralat { color:#dc2626; font-size:13px; min-height:18px; }
+  .tersembunyi { display:none; }
+</style>
+</head>
+<body>
+<div class="kad">
+  <img class="logo" src="logo.png" alt="Rekod Mengajar Guru">
+  <h1>Rekod Mengajar Guru</h1>
+
+  <!-- Paparan 1: tiada link lagi -->
+  <div id="paparanSetup" class="tersembunyi">
+    <p>Tampal link web app anda (yang berakhir dengan <b>/exec</b>):</p>
+    <input id="inputLink" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="ralat" id="ralat"></div>
+    <button id="btnSedia">Sediakan Ikon</button>
+  </div>
+
+  <!-- Paparan 2: link sudah ada -->
+  <div id="paparanSedia" class="tersembunyi">
+    <a class="btn" id="btnBuka" href="#">Buka Aplikasi</a>
+    <div class="langkah">
+      <b>Letak ikon di skrin telefon:</b><br><br>
+      <b>Android (Chrome):</b> tekan menu <b>⋮</b> → <b>Add to Home screen</b> / <b>Tambah ke skrin Utama</b><br><br>
+      <b>iPhone (Safari):</b> tekan butang <b>Share ⬆︎</b> → <b>Add to Home Screen</b><br><br>
+      Lepas itu, tekan ikon di skrin telefon untuk terus buka aplikasi.
+    </div>
+  </div>
+
+  <!-- Paparan 3: sedang membuka -->
+  <div id="paparanBuka" class="tersembunyi">
+    <p>Membuka aplikasi…</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var app = params.get('app');
+  var auto = params.get('auto') === '1';
+
+  function sah(link) {
+    // Hanya terima link web app Google Apps Script
+    return /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(link || '');
+  }
+  function tunjuk(id) { document.getElementById(id).classList.remove('tersembunyi'); }
+
+  // Dibuka dari ikon skrin telefon -> terus ke aplikasi
+  if (sah(app) && (auto || window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches)) {
+    tunjuk('paparanBuka');
+    location.replace(app);
+    return;
+  }
+
+  if (sah(app)) {
+    // Tukar alamat (tanpa muat semula) supaya ikon yang disimpan akan auto-buka
+    params.set('auto', '1');
+    history.replaceState(null, '', location.pathname + '?' + params.toString());
+    document.getElementById('btnBuka').href = app;
+    tunjuk('paparanSedia');
+    return;
+  }
+
+  // Tiada link -> minta pengguna tampal
+  tunjuk('paparanSetup');
+  document.getElementById('btnSedia').onclick = function () {
+    var link = document.getElementById('inputLink').value.trim();
+    if (!sah(link)) {
+      document.getElementById('ralat').textContent = 'Link tidak sah. Pastikan ia link script.google.com yang berakhir dengan /exec';
+      return;
+    }
+    location.href = location.pathname + '?app=' + encodeURIComponent(link);
+  };
+})();
+</script>
+</body>
+</html>
